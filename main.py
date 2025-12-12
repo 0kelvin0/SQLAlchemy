@@ -1,5 +1,5 @@
-
-from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, ForeignKey, DateTime, Float, func, select
+import pandas as pd
+from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, ForeignKey, DateTime, Float, func
 from datetime import datetime, timezone
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
@@ -58,4 +58,18 @@ with Session() as session:
     for row in results:
         print(row)
 
-    
+    session.commit()  
+    # All your inserts are still inside an uncommitted transaction.
+    # Inside the same SQLAlchemy session, your queries work fine because SQLAlchemy can see uncommitted data.
+    # But pandas creates a NEW database connection, so it only sees committed rows.
+
+
+
+    new_data = pd.DataFrame({
+        'name': ['David', 'Eva'],
+        'age': [35, 22]
+    })
+    new_data.to_sql('people', con=engine, if_exists='append', index=False)
+    df = pd.read_sql("SELECT * FROM PEOPLE", con=engine)
+    print(df)
+    session.close()
